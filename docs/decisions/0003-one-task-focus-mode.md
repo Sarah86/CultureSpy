@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-02 (recorded in README)
-- **Decided by:** Sarah
+- **Decided by:** The owner
 
 ## Context
 Children, including those with ADHD, lose focus faced with a long checklist.

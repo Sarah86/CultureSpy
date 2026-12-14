@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-03-29 (recorded in README; search results added 2026-08-02)
-- **Decided by:** Sarah
+- **Decided by:** The owner
 
 ## Context
 The same museum visit, or reopening the same list of nearby spots, should not trigger a new API call.

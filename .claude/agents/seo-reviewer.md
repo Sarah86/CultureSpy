@@ -12,7 +12,7 @@ A single-page Vite app at culture-spy.vercel.app; the head is in `index.html`. A
 ## What you check (every `by: seo-reviewer` line)
 - `<title>` and meta description: present, clear to a parent, not the internal "Hero Ops" name alone.
 - `lang`, Open Graph and Twitter card tags, a share image, canonical URL.
-- Manifest name, short name and icons consistent with the title (once the PWA ticket lands).
+- Manifest name, short name and icons consistent with the title (the manifest is `public/manifest.webmanifest`).
 - `robots.txt` and sitemap, if any; nothing private indexed.
 - Lighthouse SEO score on the production build (`npm run build && npm run preview`), with the command and output.
 

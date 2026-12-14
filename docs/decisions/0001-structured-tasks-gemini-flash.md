@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-03-29 (recorded in README)
-- **Decided by:** Sarah
+- **Decided by:** The owner
 
 ## Context
 Missions for children with ADHD need predictable, safe tasks, and children will not wait for a slow answer.
