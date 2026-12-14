@@ -62,6 +62,16 @@ export interface Translations {
   selectGender: string;
   genderBoy: string;
   genderGirl: string;
+  offline_title: string;
+  offline_body_missions: string;
+  offline_body_empty: string;
+  offline_home: string;
+  retry: string;
+  error_title: string;
+  abort: string;
+  offline_translate_note: string;
+  scanner_title: string;
+  scanner_calibrating: string;
 }
 
 export type TaskType = 'observation' | 'deduction' | 'sketch' | 'audio';

@@ -41,4 +41,5 @@ A parent can add CultureSpy to a phone's home screen from the browser, and it op
   - Not done: JetBrains Mono still loads from Google Fonts.
   - Not testable in a cloud session: Android Chrome install, iOS Add to Home Screen, Lighthouse. Chromium's own installability check passes.
 - What is left for this ticket: the offline message in EN, IT, FR, PT; the self-hosted font; the three device checks on real phones.
+- Update 2026-12-14 (later): the offline message (scan, search, new mission, language switch, with timeouts) and the self-hosted font are built and checked. The three real-phone checks moved to F002 on Sarah's decision, because they need a deployed app.
 - `metadata.json` (Google AI Studio) asks for camera permission that the app never uses; it is not in the manifest.

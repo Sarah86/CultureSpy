@@ -74,7 +74,7 @@ CultureSpy/
 │   ├── MissionComplete.tsx # Mission-finished celebration screen
 │   ├── TaskItem.tsx      # Individual sensory task (focus-mode card)
 │   ├── TerminalText.tsx  # Typewriter text effect
-│   └── LocationScanner.tsx # Scanning overlay UI
+│   └── LocationScanner.tsx # Overlay for every api/ call: loading, offline and error states
 ├── data.ts               # Local cache / fallback data
 ├── storage.ts            # Typed localStorage layer (profile, missions, search results, mission cache)
 ├── types.ts              # TypeScript types

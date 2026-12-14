@@ -3,8 +3,7 @@
 // readable. /api/ is never cached: a scan or a new mission always needs the
 // network, and the app's own storage decides when a result is reused.
 
-const CACHE = 'culturespy-shell-v1';
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const CACHE = 'culturespy-shell-v2';
 
 // The shell is precached without an Origin header, while the page asks for its
 // module script with one. A server that answers `Vary: Origin` would otherwise
@@ -28,7 +27,7 @@ const removeOldCaches = async () => {
 };
 
 const store = async (request, response) => {
-  if (response.ok || response.type === 'opaque') {
+  if (response.ok) {
     const cache = await caches.open(CACHE);
     await cache.put(request, response.clone());
   }
@@ -95,7 +94,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(request));
     return;
   }
-  if (sameOrigin || FONT_HOSTS.includes(url.hostname)) {
+  if (sameOrigin) {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

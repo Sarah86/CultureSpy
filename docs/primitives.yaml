@@ -9,6 +9,13 @@ storage:
     docs: docs/decisions/0002-cache-missions-locally.md
     used_in: [App.tsx]
 
+client:
+  - name: postApi
+    for: POST to api/ with a timeout (20 s scan and search, 30 s mission and translate); a failed fetch or timeout throws OfflineError, which opens the offline overlay (translate shows offline_translate_note instead)
+    code: App.tsx
+    docs: spec/features/planned/F001-installable-pwa.md
+    used_in: [App.tsx]
+
 surfaces:
   - name: App
     for: all screens, state, flow, TRANSLATIONS and FEMININE_OVERRIDES tables
@@ -31,9 +38,9 @@ surfaces:
     docs: README.md
     used_in: [App.tsx]
   - name: LocationScanner
-    for: scanning overlay while targets load
+    for: overlay for every api/ call (scan, search, new mission, translate); loading state, then variant 'error' (red, TRY_AGAIN + ABORT) or 'offline' (amber, MY_MISSIONS + TRY_AGAIN), both alertdialogs with focus trap and Escape
     code: components/LocationScanner.tsx
-    docs: README.md
+    docs: spec/features/planned/F001-installable-pwa.md
     used_in: [App.tsx]
   - name: TerminalText
     for: typewriter text effect
@@ -44,6 +51,11 @@ surfaces:
     for: spy colour palette and font
     code: index.css
     docs: .claude/agents/designer.md
+    used_in: [all components]
+  - name: JetBrains Mono font
+    for: the app font, served from the app (@fontsource/jetbrains-mono, latin, weights 400, 700, 800); font-black renders with 800
+    code: index.tsx (imports), vite.config.ts (preloadFonts writes preload links into index.html so sw.js precaches the files)
+    docs: CHANGELOG.md (2026-12-14)
     used_in: [all components]
 
 pwa:

@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { Terminal, ShieldAlert, Cpu, User, ChevronLeft, Globe, LocateFixed, Radar, ExternalLink, Crosshair, Target, ChevronRight, Fingerprint, Activity, Zap, Key, Star, Trophy, Rocket, Ghost, Sparkles, Flame, UserCircle, Settings, ShieldCheck, ShieldX, CheckCircle2, RefreshCw, Languages, Search, Send, Shield, Eye, Info, MapPin, Navigation, Tag, Trash2 } from 'lucide-react';
+import { Terminal, ShieldAlert, Cpu, User, ChevronLeft, Globe, LocateFixed, Radar, ExternalLink, Crosshair, Target, ChevronRight, Fingerprint, Activity, Zap, Key, Star, Trophy, Rocket, Ghost, Sparkles, Flame, UserCircle, Settings, ShieldCheck, ShieldX, CheckCircle2, RefreshCw, Languages, Search, Send, Shield, Eye, Info, MapPin, Navigation, Tag, Trash2, WifiOff } from 'lucide-react';
 import { getLocalizedMockMissions } from './data';
 import { Mission, Task, TaskType, SensoryType, Language, Translations, NearbyTarget, AgentGender } from './types';
 import { storage } from './storage';
@@ -33,6 +33,49 @@ const formatDistance = (km: number): string => km < 1 ? `${Math.round(km * 1000)
 const getGoogleMapsUrl = (name: string, address?: string): string => {
   const query = [name, address].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+};
+
+// The api/ call the scanner overlay is showing, so TRY_AGAIN repeats that one.
+type ApiAction =
+  | { kind: 'scan' }
+  | { kind: 'search'; query: string }
+  | { kind: 'mission'; target: NearbyTarget };
+
+const SEARCH_TIMEOUT_MS = 20000;
+const MISSION_TIMEOUT_MS = 30000;
+const TRANSLATE_TIMEOUT_MS = 30000;
+
+// No connection, or a signal too weak to answer before the timeout.
+class OfflineError extends Error {}
+
+// tsconfig is not strict, so a union on `ok` would not narrow: one shape, data only when ok.
+type ApiResult<T> = { ok: boolean; status: number; data: T | null; error?: string };
+
+// Response bodies of the api/ handlers, as the client reads them.
+type TargetsResponse = { targets: NearbyTarget[] };
+type MissionResponse = Pick<Mission, 'codeName' | 'title' | 'description' | 'difficulty'> & { tasks?: Omit<Task, 'id' | 'completed'>[] };
+type TranslateResponse = { title?: string; description?: string; tasks?: { prompt?: string; curiosity?: string }[] };
+
+const postApi = async <T,>(path: string, body: unknown, timeoutMs: number): Promise<ApiResult<T>> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    const json = await res.json();
+    return res.ok
+      ? { ok: true, status: res.status, data: json }
+      : { ok: false, status: res.status, data: null, error: json?.error };
+  } catch (err) {
+    const lostConnection = err instanceof TypeError || (err instanceof DOMException && err.name === 'AbortError');
+    throw lostConnection ? new OfflineError() : err;
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 const TRANSLATIONS: Record<Language, Translations> = {
@@ -98,7 +141,17 @@ const TRANSLATIONS: Record<Language, Translations> = {
     viewLastResults: 'View Last Scan Results',
     selectGender: 'ARE YOU A BOY OR A GIRL, AGENT?',
     genderBoy: 'BOY',
-    genderGirl: 'GIRL'
+    genderGirl: 'GIRL',
+    offline_title: 'NO_SIGNAL',
+    offline_body_missions: 'No signal here, agent. Your saved missions still work!',
+    offline_body_empty: 'No signal here, agent. Ask a grown-up for Wi-Fi, then try again.',
+    offline_home: 'MY_MISSIONS',
+    retry: 'TRY_AGAIN',
+    error_title: 'RADAR_GLITCH',
+    abort: 'ABORT',
+    offline_translate_note: 'No signal. Saved missions stay in their old language.',
+    scanner_title: 'MEGA_SCANNER',
+    scanner_calibrating: 'CALIBRATING_SECRET_SAUCE...'
   },
   IT: {
     selectCipher: 'SELEZIONA CIFRARIO COMUNICAZIONE',
@@ -162,7 +215,17 @@ const TRANSLATIONS: Record<Language, Translations> = {
     viewLastResults: 'Vedi Ultima Scansione',
     selectGender: 'SEI UN MASCHIO O UNA FEMMINA, AGENTE?',
     genderBoy: 'MASCHIO',
-    genderGirl: 'FEMMINA'
+    genderGirl: 'FEMMINA',
+    offline_title: 'NESSUN_SEGNALE',
+    offline_body_missions: 'Nessun segnale qui, agente. Le tue missioni salvate funzionano ancora!',
+    offline_body_empty: 'Nessun segnale qui, agente. Chiedi il Wi-Fi a un adulto, poi riprova.',
+    offline_home: 'LE_MIE_MISSIONI',
+    retry: 'RIPROVA',
+    error_title: 'RADAR_IN_TILT',
+    abort: 'ANNULLA',
+    offline_translate_note: 'Nessun segnale. Le missioni salvate non cambiano lingua.',
+    scanner_title: 'MEGA_SCANSIONE',
+    scanner_calibrating: 'TARATURA_SALSA_SEGRETA...'
   },
   FR: {
     selectCipher: 'SÉLECTIONNER LE CHIFFREMENT',
@@ -226,7 +289,17 @@ const TRANSLATIONS: Record<Language, Translations> = {
     viewLastResults: 'Voir Le Dernier Scan',
     selectGender: 'ES-TU UN GARÇON OU UNE FILLE, AGENT ?',
     genderBoy: 'GARÇON',
-    genderGirl: 'FILLE'
+    genderGirl: 'FILLE',
+    offline_title: 'AUCUN_SIGNAL',
+    offline_body_missions: 'Pas de signal ici, agent. Tes missions sauvegardées marchent encore !',
+    offline_body_empty: 'Pas de signal ici, agent. Demande le Wi-Fi à un adulte, puis réessaie.',
+    offline_home: 'MES_MISSIONS',
+    retry: 'RÉESSAYER',
+    error_title: 'RADAR_DÉRÉGLÉ',
+    abort: 'ANNULER',
+    offline_translate_note: 'Pas de signal. Tes missions gardent leur ancienne langue.',
+    scanner_title: 'MÉGA_SCANNER',
+    scanner_calibrating: 'CALIBRAGE_SAUCE_SECRÈTE...'
   },
   PT: {
     selectCipher: 'SELECIONAR CÓDIGO DE COMUNICAÇÃO',
@@ -290,7 +363,17 @@ const TRANSLATIONS: Record<Language, Translations> = {
     viewLastResults: 'Ver Último Escaneamento',
     selectGender: 'VOCÊ É MENINO OU MENINA, AGENTE?',
     genderBoy: 'MENINO',
-    genderGirl: 'MENINA'
+    genderGirl: 'MENINA',
+    offline_title: 'SEM_SINAL',
+    offline_body_missions: 'Sem sinal aqui, agente. Suas missões salvas ainda funcionam!',
+    offline_body_empty: 'Sem sinal aqui, agente. Peça o Wi-Fi a um adulto e tente de novo.',
+    offline_home: 'MINHAS_MISSÕES',
+    retry: 'TENTAR_DE_NOVO',
+    error_title: 'FALHA_NO_RADAR',
+    abort: 'ABORTAR',
+    offline_translate_note: 'Sem sinal. As missões salvas ficam no idioma antigo.',
+    scanner_title: 'MEGA_RADAR',
+    scanner_calibrating: 'CALIBRANDO_MOLHO_SECRETO...'
   }
 };
 
@@ -327,6 +410,12 @@ const App: React.FC = () => {
   const [lastTarget, setLastTarget] = useState<NearbyTarget | null>(() => storage.getSearchResults()?.lastTarget ?? null);
   const [scanStatus, setScanStatus] = useState('');
   const [scanError, setScanError] = useState<string | undefined>(undefined);
+  // null: the overlay is not in its offline state. A number: TRY_AGAIN presses that found no signal.
+  const [offlineRetries, setOfflineRetries] = useState<number | null>(null);
+  const [lastAction, setLastAction] = useState<ApiAction | null>(null);
+  const [homeFocusRequest, setHomeFocusRequest] = useState(0);
+  const [showTranslateNote, setShowTranslateNote] = useState(false);
+  const homeHeadingRef = React.useRef<HTMLHeadingElement>(null);
   const [detectedTargets, setDetectedTargets] = useState<NearbyTarget[]>(() => storage.getSearchResults()?.targets ?? []);
   const [userCoords, setUserCoords] = useState<{lat: number, lng: number} | null>(null);
   const [searchOrigin, setSearchOrigin] = useState<{lat: number, lng: number} | null>(() => storage.getSearchResults()?.origin ?? null);
@@ -357,6 +446,16 @@ const App: React.FC = () => {
   useEffect(() => {
     setFocusedTaskIndex(null);
   }, [activeMissionId]);
+
+  // The offline translate note belongs to the profile screen only.
+  useEffect(() => {
+    if (view !== 'SETTINGS') setShowTranslateNote(false);
+  }, [view]);
+
+  // After MY_MISSIONS in the offline overlay, focus lands on the HOME heading.
+  useEffect(() => {
+    if (homeFocusRequest > 0) homeHeadingRef.current?.focus();
+  }, [homeFocusRequest]);
 
   // Persist the agent's profile once onboarding is complete, and keep it in sync with language changes.
   useEffect(() => {
@@ -421,31 +520,32 @@ const App: React.FC = () => {
   const handleChangeLanguage = async (newLang: Language) => {
     if (newLang === lang) return;
 
+    setShowTranslateNote(false);
     if (missions.length === 0) {
       setLang(newLang);
       return;
     }
 
-    setIsScanning(true);
-    setScanError(undefined);
-    setScanStatus(t.status_translating);
+    if (!navigator.onLine) {
+      setLang(newLang);
+      setShowTranslateNote(true);
+      return;
+    }
+
+    startLoading(t.status_translating);
 
     try {
       const translated = await Promise.all(missions.map(async (m) => {
-        const res = await fetch('/api/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            mission: {
-              title: m.title,
-              description: m.description,
-              tasks: m.tasks.map(tk => ({ prompt: tk.prompt, curiosity: tk.curiosity }))
-            },
-            targetLang: newLang
-          })
-        });
+        const res = await postApi<TranslateResponse>('/api/translate', {
+          mission: {
+            title: m.title,
+            description: m.description,
+            tasks: m.tasks.map(tk => ({ prompt: tk.prompt, curiosity: tk.curiosity }))
+          },
+          targetLang: newLang
+        }, TRANSLATE_TIMEOUT_MS);
         if (!res.ok) throw new Error('Translation failed');
-        const data = await res.json();
+        const data = res.data;
         return {
           ...m,
           title: data.title ?? m.title,
@@ -460,6 +560,7 @@ const App: React.FC = () => {
       setMissions(translated);
     } catch (err) {
       console.warn('Mission translation failed, switching language without translating saved missions.', err);
+      setShowTranslateNote(true);
     } finally {
       setLang(newLang);
       setIsScanning(false);
@@ -528,21 +629,66 @@ const App: React.FC = () => {
       return t.apiError.replace(/\d+S/i, `${seconds}S`);
     }
     
-    return errorMsg.length > 100 ? t.apiError : (errorMsg || t.apiError);
+    // Raw server or browser text is English and can be technical: never show it.
+    return errorMsg === t.uplinkRequired ? errorMsg : t.error_radar;
   };
 
-  const handleSearchByName = async (e?: React.FormEvent) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    const query = manualSearchInput.trim();
-    if (!query || isScanning) return;
-
+  const startLoading = (status: string) => {
     setIsScanning(true);
     setScanError(undefined);
-    setScanStatus(t.status_searching);
-    setDetectedTargets([]);
+    setOfflineRetries(null);
+    setScanStatus(status);
+  };
+
+  const showOffline = () => {
+    setIsScanning(true);
+    setScanError(undefined);
+    setOfflineRetries(n => (n === null ? 0 : n + 1));
+  };
+
+  const showFailure = (err: unknown) => {
+    if (err instanceof OfflineError) {
+      showOffline();
+      return;
+    }
+    setScanError(formatApiError(err, t));
+  };
+
+  const closeScanner = () => {
+    setIsScanning(false);
+    setScanError(undefined);
+    setOfflineRetries(null);
+  };
+
+  const handleScannerHome = () => {
+    closeScanner();
+    setView('HOME');
+    setHomeFocusRequest(n => n + 1);
+  };
+
+  const handleRetry = () => {
+    if (!lastAction) return;
+    if (lastAction.kind === 'scan') handleScanSurroundings();
+    else if (lastAction.kind === 'search') searchByName(lastAction.query);
+    else handleSelectTarget(lastAction.target);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const query = manualSearchInput.trim();
+    if (!query || isScanning) return;
+    searchByName(query);
+  };
+
+  const searchByName = async (query: string) => {
+    setLastAction({ kind: 'search', query });
+    if (!navigator.onLine) {
+      showOffline();
+      return;
+    }
+
+    startLoading(t.status_searching);
 
     try {
       setScanStatus(t.status_connecting);
@@ -557,23 +703,18 @@ const App: React.FC = () => {
         console.warn("Location context unavailable for manual search.");
       }
 
-      const res = await fetch('/api/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, lang, latLng })
-      });
+      const res = await postApi<TargetsResponse>('/api/search', { query, lang, latLng }, SEARCH_TIMEOUT_MS);
 
       if (!res.ok) {
-        const err = await res.json();
         if (res.status === 404) {
           setShowKeySelection(true);
           setHasValidKey(false);
           throw new Error(t.uplinkRequired);
         }
-        throw new Error(err.error || t.error_radar);
+        throw new Error(res.error || t.error_radar);
       }
 
-      const { targets } = await res.json();
+      const { targets } = res.data;
       const origin = latLng ? { lat: latLng.latitude, lng: latLng.longitude } : null;
       setSearchOrigin(origin);
       setDetectedTargets(sortByDistance(targets, origin));
@@ -581,15 +722,18 @@ const App: React.FC = () => {
       setIsScanning(false);
       setManualSearchInput('');
     } catch (err: any) {
-      setScanError(formatApiError(err, t));
+      showFailure(err);
     }
   };
 
   const handleScanSurroundings = async () => {
-    setIsScanning(true);
-    setScanError(undefined);
-    setScanStatus(t.status_scanning);
-    setDetectedTargets([]);
+    setLastAction({ kind: 'scan' });
+    if (!navigator.onLine) {
+      showOffline();
+      return;
+    }
+
+    startLoading(t.status_scanning);
 
     try {
       setScanStatus(t.status_searching);
@@ -605,30 +749,25 @@ const App: React.FC = () => {
       setUserCoords({ lat: latitude, lng: longitude });
       setScanStatus(t.status_connecting);
 
-      const res = await fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lat: latitude, lng: longitude, lang })
-      });
+      const res = await postApi<TargetsResponse>('/api/scan', { lat: latitude, lng: longitude, lang }, SEARCH_TIMEOUT_MS);
 
       if (!res.ok) {
-        const err = await res.json();
         if (res.status === 404) {
           setShowKeySelection(true);
           setHasValidKey(false);
           throw new Error(t.uplinkRequired);
         }
-        throw new Error(err.error || t.error_radar);
+        throw new Error(res.error || t.error_radar);
       }
 
-      const { targets } = await res.json();
+      const { targets } = res.data;
       const origin = { lat: latitude, lng: longitude };
       setSearchOrigin(origin);
       setDetectedTargets(sortByDistance(targets, origin));
       setView('SELECT_LOCATION');
       setIsScanning(false);
     } catch (err: any) {
-      setScanError(formatApiError(err, t));
+      showFailure(err);
     }
   };
 
@@ -642,9 +781,7 @@ const App: React.FC = () => {
   const handleSelectTarget = async (target: NearbyTarget) => {
     if (!agentAge) return;
     setLastTarget(target);
-    setIsScanning(true);
-    setScanError(undefined);
-    setScanStatus(t.status_encrypting);
+    setLastAction({ kind: 'mission', target });
 
     const targetMeta = {
       targetName: target.name,
@@ -677,26 +814,27 @@ const App: React.FC = () => {
         setMissions(prev => [newMission, ...prev]);
         setActiveMissionId(newMission.id);
         setView('MISSION_DETAIL');
-        setIsScanning(false);
+        closeScanner();
         return;
       }
 
-      const apiRes = await fetch('/api/mission', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetName: target.name, agentName, agentAge, agentGender, lang })
-      });
+      if (!navigator.onLine) {
+        showOffline();
+        return;
+      }
+
+      startLoading(t.status_encrypting);
+      const apiRes = await postApi<MissionResponse>('/api/mission', { targetName: target.name, agentName, agentAge, agentGender, lang }, MISSION_TIMEOUT_MS);
 
       if (!apiRes.ok) {
-        const err = await apiRes.json();
         if (apiRes.status === 404) {
           setShowKeySelection(true);
           setHasValidKey(false);
         }
-        throw new Error(err.error || t.apiError);
+        throw new Error(apiRes.error || t.apiError);
       }
 
-      const data = await apiRes.json();
+      const data = apiRes.data;
 
       // Save to cache so the same location never triggers another API call
       storage.saveMissionCache(cacheKey, data);
@@ -708,7 +846,7 @@ const App: React.FC = () => {
         status: 'PENDING',
         isLocked: false,
         category: 'ART',
-        tasks: (data.tasks || []).map((task: any, i: number) => ({
+        tasks: (data.tasks || []).map((task, i) => ({
           ...task,
           id: `t-${i}-${Date.now()}`,
           completed: false
@@ -724,7 +862,7 @@ const App: React.FC = () => {
         setShowKeySelection(true);
         setHasValidKey(false);
       }
-      setScanError(formatApiError(err, t));
+      showFailure(err);
     }
   };
 
@@ -744,17 +882,17 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen max-w-md mx-auto flex flex-col relative bg-spyDark border-x border-white/5">
-      <LocationScanner 
-        isScanning={isScanning} 
-        statusText={scanStatus} 
-        error={scanError} 
-        onRetry={() => {
-          setIsScanning(false);
-          setScanError(undefined);
-          if (manualSearchInput.trim()) handleSearchByName();
-          else handleScanSurroundings();
-        }}
-        onClose={() => { setIsScanning(false); setScanError(undefined); }}
+      <LocationScanner
+        isScanning={isScanning}
+        statusText={scanStatus}
+        error={scanError}
+        variant={offlineRetries !== null ? 'offline' : scanError ? 'error' : undefined}
+        offlineRetries={offlineRetries ?? 0}
+        hasSavedMissions={missions.length > 0}
+        t={t}
+        onRetry={handleRetry}
+        onClose={closeScanner}
+        onHome={handleScannerHome}
       />
 
       {completedMission && (
@@ -943,7 +1081,7 @@ const App: React.FC = () => {
               <Radar className="absolute -bottom-10 -right-10 text-spyCyan/10 w-48 h-48 group-hover:scale-125 transition-transform duration-700" />
               <div className="flex items-center gap-3 text-spyCyan mb-4">
                 <Sparkles size={24} className="animate-spin-slow" />
-                <h2 className="text-sm font-black tracking-widest uppercase italic">{t.radarTitle}</h2>
+                <h2 ref={homeHeadingRef} tabIndex={-1} className="text-sm font-black tracking-widest uppercase italic focus:outline-none">{t.radarTitle}</h2>
               </div>
               <p className="text-lg text-white font-black mb-8 leading-tight">{t.radarDesc} <span className="text-spyCyan">{agentName}</span>?</p>
               
@@ -961,7 +1099,7 @@ const App: React.FC = () => {
                   </div>
                 </div>
 
-                <form onSubmit={handleSearchByName} className="mt-4 flex gap-3 relative z-10">
+                <form onSubmit={handleSearchSubmit} className="mt-4 flex gap-3 relative z-10">
                   <div className="relative flex-1 group">
                     <input 
                       type="text" 
@@ -1092,10 +1230,19 @@ const App: React.FC = () => {
                       <Languages size={24} className="text-spyPink" />
                       <span className="text-sm font-black text-white uppercase tracking-widest">{t.cipherSelect}</span>
                    </div>
-                   <div className="grid grid-cols-4 gap-2">
-                      {(['EN', 'IT', 'FR', 'PT'] as Language[]).map(l => (
-                        <button key={l} onClick={() => handleChangeLanguage(l)} disabled={isScanning} className={`py-3 rounded-2xl font-black text-xs transition-all border-2 disabled:opacity-40 ${lang === l ? 'bg-spyPink border-spyPink text-black' : 'border-white/10 text-white/40 hover:border-spyPink/50'}`}>{l}</button>
-                      ))}
+                   <div>
+                      <div className="grid grid-cols-4 gap-2">
+                         {(['EN', 'IT', 'FR', 'PT'] as Language[]).map(l => (
+                           <button key={l} onClick={() => handleChangeLanguage(l)} disabled={isScanning} className={`py-3 rounded-2xl font-black text-xs transition-all border-2 disabled:opacity-40 ${lang === l ? 'bg-spyPink border-spyPink text-black' : 'border-white/10 text-white/40 hover:border-spyPink/50'}`}>{l}</button>
+                         ))}
+                      </div>
+                      <div role="status">
+                         {showTranslateNote && (
+                           <p className="flex items-center gap-2 pt-3 text-spyAmber text-sm font-bold">
+                              <WifiOff size={16} aria-hidden="true" className="flex-shrink-0" /> {t.offline_translate_note}
+                           </p>
+                         )}
+                      </div>
                    </div>
                 </div>
                 <div className="p-8 rounded-[40px] bg-spySlate border-4 border-white/5 space-y-6">

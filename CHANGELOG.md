@@ -4,6 +4,27 @@ All notable changes to CultureSpy are documented here. This project doesn't
 follow strict semantic versioning yet (see `package.json`), so entries are
 grouped by date instead of version number.
 
+## 2026-12-14
+
+### Added
+- **No-signal message** — with no connection, scanning, searching or
+  starting a new mission shows a calm "No signal" screen in the child's
+  language, with a button back to saved missions and one to try again. A
+  weak signal no longer leaves the radar spinning: scan and search give up
+  after 20 seconds, a new mission after 30.
+- **Language switch offline** — the language changes at once, and one line
+  under the language buttons says saved missions stay in their old language.
+
+### Changed
+- TRY_AGAIN now repeats the action that failed (scan, search, or new
+  mission). Before, a failed new mission retried a scan.
+- A scan or search that fails or times out now keeps the last results, so
+  "View Last Scan Results" still works. Before, they were wiped.
+- Error screens never show raw technical text; the overlay's words are now
+  translated in all four languages.
+- The JetBrains Mono font is served by the app instead of Google Fonts, so
+  it also works offline and no request goes to a third party.
+
 ## 2026-12-12
 
 ### Added

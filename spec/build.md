@@ -16,7 +16,8 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## NEXT
 
-- `F001-installable-pwa` (PLANNED): install and offline shell landed in PR #14; left: offline message in four languages, self-hosted font, real-phone checks.
+- `F001-installable-pwa` (PLANNED): offline message in four languages and self-hosted font built and checked; closes when merged.
+- `F002-pwa-real-phone-checks` (PLANNED): Sarah checks install on Android, iOS and Lighthouse on the deployed app.
 
 ## PROVEN
 
