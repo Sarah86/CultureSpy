@@ -16,7 +16,7 @@ Children with ADHD often struggle in cultural spaces like museums and galleries.
 
 ## The Solution
 
-CultureSpy reframes the visit as a covert operation. Each child becomes a spy agent with a codename and rank. The app generates location-specific missions with 10 sensory micro-tasks (sight, sound, touch, smell, vibe) tailored to the place they're visiting — keeping attention active and curiosity rewarded.
+CultureSpy reframes the visit as a covert operation. Each child becomes a secret agent with a codename. The app generates location-specific missions with 10 sensory micro-tasks (sight, sound, touch, smell, vibe) tailored to the place they're visiting — keeping attention active and curiosity rewarded.
 
 ---
 
@@ -30,9 +30,9 @@ CultureSpy reframes the visit as a covert operation. Each child becomes a spy ag
 - **Mission completion celebration** — a trophy/confetti screen on finishing the last task, with a shortcut to scan for a new target
 - **Place details on demand** — distance, category, address, and a "View on Maps" link for both the target-selection list and the generated mission
 - **Persistent state, minimal API usage** — agent profile, missions, and the last scan/search result list are all saved locally; reloading the app, revisiting a mission, or reopening the last search list costs zero extra API calls. Generated missions are cached per place + language, so picking the same target again never re-triggers the AI
-- **Age-based ranks** — Recruit (6–8), Agent (9–10), Commander (11–12)
+- **One title for everyone** — every child is a "Secret Agent", with no rank. Age is asked at onboarding and tunes the mission content; gender sets the wording of the mission and of some greetings in Italian, French and Portuguese
 - **Multilingual** — English, Italian, French, Portuguese
-- **Fully offline-capable after first load**
+- **Installable, opens offline** — install it from the browser to the home screen; once visited, the app shell loads without a connection and saved missions stay readable. Scanning, searching and generating a new mission still need the network
 
 ---
 
@@ -56,7 +56,7 @@ Yes. While many apps simply "chat" with AI, CultureSpy is **agentic** because it
 
 1.  **Tool Use**: The AI isn't just predicting text; it is actively **using the Google Maps tool** (grounding) to "see" the real world, verify locations, and retrieve live data about museums and landmarks.
 2.  **Structured Reasoning**: It takes raw geospatial data and "reasons" through it to generate a structured 10-part sensory mission based on the specific context of that location.
-3.  **Contextual Agency**: It acts as a bridge between the digital world and the physical world, making decisions on what tasks are appropriate for a specific "Agent" (the child) based on their rank and surroundings.
+3.  **Contextual Agency**: It acts as a bridge between the digital world and the physical world, making decisions on what tasks are appropriate for a specific "Agent" (the child) based on their age and surroundings.
 
 ---
 
@@ -89,7 +89,7 @@ CultureSpy/
 
 ## How It Works
 
-1. **Onboarding** — child picks language, creates a codename, and selects their age/rank (skipped on return visits — the profile is remembered)
+1. **Onboarding** — child picks language, creates a codename, and selects their age and gender (skipped on return visits — the profile is remembered)
 2. **Radar** — app scans nearby cultural locations via GPS (or manual search); results are sorted nearest-to-farthest and persisted, so reopening the same list later is instant and free
 3. **Target selection** — nearby locations are presented as "targets" with distance, category, address, and a maps link
 4. **Mission generation** — Gemini generates a structured mission with sensory tasks specific to that location; the same place + language never re-triggers the AI

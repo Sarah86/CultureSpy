@@ -1,32 +1,36 @@
 {
   "agent": "product-owner",
-  "sandbox": {
-    "enabled": true,
-    "failIfUnavailable": true,
-    "network": {
-      "deniedDomains": ["github.com", "api.github.com", "uploads.github.com", "codeload.github.com"],
-      "allowedDomains": ["registry.npmjs.org", "generativelanguage.googleapis.com", "api.vercel.com", "vercel.com"]
-    }
-  },
   "permissions": {
     "ask": [
       "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
+      "Bash(gh api * -X POST *)",
+      "Bash(gh api * -X PUT *)",
+      "Bash(gh api * -X PATCH *)",
+      "Bash(gh api * -X DELETE *)",
       "Bash(vercel deploy *)",
-      "Bash(vercel --prod *)"
+      "Bash(vercel --prod *)",
+      "mcp__Vercel__create_deployment",
+      "mcp__Vercel__request_promote",
+      "mcp__Vercel__request_rollback"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ship-gate.mjs\" \"git push\" \"gh pr create\" \"gh pr merge\" \"vercel deploy\" \"vercel --prod\""
-          }
-        ]
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ship-gate.mjs\" \"git push\" \"gh pr create\" \"gh pr merge\" \"gh api POST\" \"gh api PUT\" \"gh api PATCH\" \"gh api DELETE\" \"vercel deploy\" \"vercel --prod\"" }]
+      },
+      {
+        "matcher": "mcp__Vercel__create_deployment|mcp__Vercel__request_promote|mcp__Vercel__request_rollback",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ship-gate.mjs\"" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/map-size.mjs\"" }]
       }
     ]
   }

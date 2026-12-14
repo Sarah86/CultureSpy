@@ -1,0 +1,117 @@
+# Primitives: the building blocks CultureSpy already has.
+# Read this before building: compose what is here instead of making a new version of it.
+# Add an entry for each block you create; change an entry when you change its block.
+
+storage:
+  - name: storage
+    for: typed, versioned localStorage layer (profile, missions, last search results, mission cache)
+    code: storage.ts
+    docs: docs/decisions/0002-cache-missions-locally.md
+    used_in: [App.tsx]
+
+surfaces:
+  - name: App
+    for: all screens, state, flow, TRANSLATIONS and FEMININE_OVERRIDES tables
+    code: App.tsx
+    docs: README.md
+    used_in: [index.tsx]
+  - name: TaskItem
+    for: one sensory task in focus mode
+    code: components/TaskItem.tsx
+    docs: docs/principles/one-task-at-a-time.md
+    used_in: [App.tsx]
+  - name: MissionCard
+    for: mission card in the home list
+    code: components/MissionCard.tsx
+    docs: README.md
+    used_in: [App.tsx]
+  - name: MissionComplete
+    for: celebration screen after the last task
+    code: components/MissionComplete.tsx
+    docs: README.md
+    used_in: [App.tsx]
+  - name: LocationScanner
+    for: scanning overlay while targets load
+    code: components/LocationScanner.tsx
+    docs: README.md
+    used_in: [App.tsx]
+  - name: TerminalText
+    for: typewriter text effect
+    code: components/TerminalText.tsx
+    docs: README.md
+    used_in: [App.tsx]
+  - name: theme tokens
+    for: spy colour palette and font
+    code: index.css
+    docs: .claude/agents/designer.md
+    used_in: [all components]
+
+pwa:
+  - name: manifest
+    for: install metadata (name, colours, icons, standalone display)
+    code: public/manifest.webmanifest
+    docs: CHANGELOG.md (2026-12-12)
+    used_in: [index.html]
+  - name: service worker
+    for: caches the app shell for offline opening; never caches api/
+    code: public/sw.js
+    docs: docs/principles/data-stays-on-device.md
+    used_in: [index.tsx (registered in production builds only)]
+  - name: app icons
+    for: home-screen and install icons, including maskable and Apple touch icon
+    code: public/icons/
+    docs: public/manifest.webmanifest
+    used_in: [index.html, public/manifest.webmanifest]
+
+deployed:
+  - name: api/scan
+    for: nearby cultural places from GPS, via Gemini + Google Maps grounding
+    code: api/scan.ts
+    docs: docs/principles/ai-fills-fixed-structure.md
+    used_in: [App.tsx]
+  - name: api/search
+    for: manual place search via Gemini + Google Maps grounding
+    code: api/search.ts
+    docs: docs/principles/ai-fills-fixed-structure.md
+    used_in: [App.tsx]
+  - name: api/mission
+    for: structured 10-task mission for a place and language
+    code: api/mission.ts
+    docs: docs/decisions/0001-structured-tasks-gemini-flash.md
+    used_in: [App.tsx]
+  - name: api/translate
+    for: translate saved missions on a language switch
+    code: api/translate.ts
+    docs: README.md
+    used_in: [App.tsx]
+  - name: production site
+    for: live app, deployed by Vercel from GitHub
+    code: https://culture-spy.vercel.app
+    docs: README.md
+    used_in: [users]
+
+hooks:
+  - name: ship-gate
+    for: blocks push, PR, merge and deploy until every checklist line passes
+    code: .claude/hooks/ship-gate.mjs
+    docs: .claude/team/contracts.md
+    used_in: [.claude/settings.json]
+  - name: map-size
+    for: keeps CLAUDE.md at 20 lines and agent files at 60
+    code: .claude/hooks/map-size.mjs
+    docs: CLAUDE.md
+    used_in: [.claude/settings.json]
+
+invariants:
+  - rule: only storage.ts touches localStorage
+    checked_by: reviewer
+  - rule: only api/ reads GEMINI_API_KEY and AI_PROMPT_*; nothing secret in client code
+    checked_by: reviewer, ship gate
+  - rule: the same place and language never calls the AI twice
+    checked_by: reviewer, tester
+  - rule: every user-facing string exists in EN, IT, FR, PT
+    checked_by: translator
+  - rule: the mission screen shows one task at a time
+    checked_by: reviewer
+  - rule: the service worker never caches api/ responses
+    checked_by: privacy-reviewer, reviewer
