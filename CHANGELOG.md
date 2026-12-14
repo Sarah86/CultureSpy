@@ -4,6 +4,16 @@ All notable changes to CultureSpy are documented here. This project doesn't
 follow strict semantic versioning yet (see `package.json`), so entries are
 grouped by date instead of version number.
 
+## 2026-12-12
+
+### Added
+- **Install as an app** — CultureSpy can now be installed on a phone or
+  computer (Chrome/Edge: "Install app"; iPhone/iPad: Share → "Add to Home
+  Screen"). It opens in its own window with its own icon.
+- **Opens without a connection** — once installed or visited, the app shell
+  loads offline and saved missions stay readable. Scanning for places and
+  generating a new mission still need the network.
+
 ## 2026-08-02
 
 ### Added

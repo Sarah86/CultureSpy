@@ -78,7 +78,11 @@ CultureSpy/
 ├── data.ts               # Local cache / fallback data
 ├── storage.ts            # Typed localStorage layer (profile, missions, search results, mission cache)
 ├── types.ts              # TypeScript types
-└── index.tsx             # Entry point
+├── index.tsx             # Entry point (registers the service worker in production)
+└── public/               # Installable-app files, copied as-is to the site root
+    ├── manifest.webmanifest # App name, colours, icons
+    ├── sw.js             # Service worker: caches the app shell, never /api/
+    └── icons/            # App icons
 ```
 
 ---
