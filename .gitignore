@@ -25,3 +25,6 @@ dist-ssr
 *.sw?
 .vercel
 /.limen/
+
+# Agent team working files (log holds requests and replies)
+.claude/team/

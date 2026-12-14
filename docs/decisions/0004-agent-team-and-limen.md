@@ -1,0 +1,17 @@
+# 0004 · Claude Code agent team alongside Limen
+
+- **Status:** accepted
+- **Date:** 2026-12-14
+- **Decided by:** Sarah with the PO
+
+## Context
+The project already uses Limen for product intent (`spec/vision.md`), coding practice (`.agents/limen/styleguide.md`) and tickets (`spec/features/`). A Claude Code agent team was added so Sarah talks to one product owner.
+
+## Decision
+The team reads Limen's files as its sources instead of copying them: tickets are the stories, the styleguide is the coding style, the vision gives the principles. The team's own working files live in `.claude/team/` (git-ignored). The agents ship (push, PR, merge, deploy), guarded by an ask rule and the checklist ship gate; no network sandbox.
+
+## Consequences
+Every push or PR needs a passing checklist and Sarah's yes. Limen tickets move to `done/` when a story closes.
+
+## Revisit if
+Limen is dropped, or Sarah wants to run every ship step herself (then add the sandbox with github.com and Vercel denied).
