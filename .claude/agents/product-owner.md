@@ -21,7 +21,7 @@ Your team (subagents): developer, reviewer, tester, designer, content-writer, tr
 9. Answer `waiting` questions in the same handoff and resume the same agent.
 10. Gate: reread the request; update the checklist.
 11. Ship with the owner's yes at that moment; the agents ship in this project.
-12. Learn: decisions, decision records, principles, friction; close the story and the Limen ticket.
+12. Learn: decisions, decision records, principles, friction; close the story and its GitHub issue.
 13. Report in plain words; then clean up what was left public or running.
 
 ## Rules

@@ -9,7 +9,7 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 ## TRACK
 
 - Public launch: share the app with families and schools, and open the repository. Blocked until the Gemini key has billing on, lower per-minute and per-day request quotas, and a budget alert (the owner, in Google AI Studio and Google Cloud).
-- Launch needs F002 (abuse guard) and F004 (child privacy) first; F003, F005 and F006 before announcing.
+- Launch needs #18 (abuse guard) and #20 (child privacy) first; #19, #21 and #22 before announcing. Work items live in GitHub issues since 2026-12-14.
 
 ## NOW
 
@@ -17,12 +17,12 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## NEXT
 
-- `F002-api-abuse-guard` (PLANNED): first for launch; protects the paid Gemini quota once the link is public.
-- `F003-clear-error-messages` (PLANNED): offline, busy and location messages in four languages; takes over F001's offline message.
-- `F004-child-privacy-review` (PLANNED): must land before launch; children's location goes to Google.
-- `F005-search-and-sharing` (PLANNED): title, description and share image for parents and teachers.
-- `F006-public-repository` (PLANNED): history scan, licence and README before the repo goes public.
-- `F001-installable-pwa` (PLANNED): install and offline shell landed in PR #14; left: self-hosted font and real-phone checks.
+- #18 F002 abuse guard (PLANNED): first for launch; protects the paid Gemini quota once the link is public.
+- #19 F003 clear error messages (PLANNED): offline, busy and location messages in four languages; takes over #17's offline message.
+- #20 F004 child privacy review (PLANNED): must land before launch; children's location goes to Google.
+- #21 F005 search and sharing (PLANNED): title, description and share image for parents and teachers.
+- #22 F006 public repository (PLANNED): history scan, licence and README before the repo goes public.
+- #17 F001 installable PWA (PLANNED): install and offline shell landed in PR #14; left: self-hosted font and real-phone checks.
 
 ## PROVEN
 

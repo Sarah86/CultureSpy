@@ -4,7 +4,7 @@ Gamified museum and city-visit app for children, including children with ADHD: a
 
 Every change runs: `npx tsc --noEmit && npm run build`, then is shown working in the app.
 
-- Product intent: `spec/vision.md` · tickets: `spec/features/` · board: `spec/build.md`
+- Product intent: `spec/vision.md` · work items: GitHub issues on Sarah86/CultureSpy · board: `spec/build.md`
 - Coding style: `.agents/limen/styleguide.md`
 - Principles: `docs/principles/` · decision records: `docs/decisions/`
 - Building blocks and invariants: `docs/primitives.yaml`
