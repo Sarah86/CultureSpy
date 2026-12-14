@@ -6,7 +6,7 @@ opened: 2026-12-14
 
 ## Outcome
 
-Once CultureSpy is shared publicly, anyone can call `api/scan`, `api/search`, `api/mission` and `api/translate` directly, and each call costs Gemini quota on Sarah's paid key. After this ticket, each endpoint accepts only well-formed requests of a sensible size, a single client is limited to a few calls a minute, and a runaway caller is stopped before the monthly budget is spent. A child using the app normally never hits a limit.
+Once CultureSpy is shared publicly, anyone can call `api/scan`, `api/search`, `api/mission` and `api/translate` directly, and each call spends Gemini quota on Sarah's key, which will be paid once billing is on. After this ticket, each endpoint accepts only well-formed requests of a sensible size, a single client is limited to a few calls a minute, and a runaway caller is stopped before the monthly budget is spent. A child using the app normally never hits a limit.
 
 ## Scope
 
@@ -14,7 +14,7 @@ Once CultureSpy is shared publicly, anyone can call `api/scan`, `api/search`, `a
 - A per-client rate limit on every `api/` handler, with a clear 429 response the client can show (message text comes from F003).
 - Only accept requests for this site: same-origin check on `Origin`/`Referer`, so other sites cannot embed the endpoints.
 - A short note in the README on how the limits work and where to change them.
-- A Google Cloud budget alert and cap on the Gemini key's project, set by Sarah; this ticket lists the steps.
+- A spending limit on the Gemini key, set by Sarah; this ticket lists the steps. A Google Cloud budget only sends alerts and does not stop spending, so the real limit is a request quota lowered in Google Cloud (Gemini API quotas per minute and per day) plus the rate limit in this ticket; the budget alert warns her early.
 
 ## Out of scope
 
