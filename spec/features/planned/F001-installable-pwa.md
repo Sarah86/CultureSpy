@@ -25,9 +25,9 @@ A parent can add CultureSpy to a phone's home screen from the browser, and it op
 
 ## Acceptance
 
-- Chrome on Android offers "Install app" / "Add to Home screen", and the installed app opens standalone with the CultureSpy icon and name.
-- Safari on iOS "Add to Home Screen" shows the right icon and opens full screen.
-- Lighthouse PWA "installable" checks pass on the production build (`npm run build && npm run preview`).
+- Chrome on Android offers "Install app" / "Add to Home screen", and the installed app opens standalone with the CultureSpy icon and name. (Moved to F002.)
+- Safari on iOS "Add to Home Screen" shows the right icon and opens full screen. (Moved to F002.)
+- Lighthouse PWA "installable" checks pass on the production build (`npm run build && npm run preview`). (Moved to F002.)
 - With the network off after one online visit, the app opens, shows the dashboard, and a saved mission can be opened and its tasks checked.
 - With the network off, scan, search and "new mission" show the offline message in the current language; nothing hangs or shows a raw error.
 - After a new deploy, an installed app picks up the new version on its next open or after one reload, and never serves a broken mix of old and new files.
