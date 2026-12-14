@@ -16,7 +16,7 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## NEXT
 
-- `FNNN-slug` (PLANNED): <!-- One clause: likely outcome, dependency, or sequencing reason. -->
+- `F001-installable-pwa` (PLANNED): CultureSpy installs on a phone and opens offline; first story for the new agent team.
 
 ## PROVEN
 
