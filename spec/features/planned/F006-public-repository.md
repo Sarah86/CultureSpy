@@ -13,7 +13,7 @@ Sarah86/CultureSpy can be made public without exposing anything private, and a v
 - Secret check of the full history before the switch (keys, `.env` files, tokens, personal data).
 - A licence chosen by the owner, in a `LICENSE` file, and named in the README.
 - README: how to run it locally without the owner's prompts (the `AI_PROMPT_*` texts stay private in Vercel), and what a contributor needs.
-- Personal details in committed files: the owner's name was replaced by "the owner" in all tracked files on 2026-12-14; it stays only in old commit history and the `Sarah86` GitHub handle. Decide whether that is acceptable before the switch.
+- Personal details: the owner's name was replaced by "the owner" in all tracked files on 2026-12-14. The commit history still holds the owner's full name in 17 commits and a personal email address in 20 commits (author and committer fields). Decide before the switch: accept it, or rewrite the history with a mailmap-style author rewrite and a force-push of `main` (one-way: every clone and open PR must be redone). A GitHub noreply address in the git config prevents new cases.
 - Leftover files from the Google AI Studio prototype (`aistudio.d.ts`, `metadata.json`, the empty `data.ts` and the `window.aistudio` code in `App.tsx`): remove what is unused.
 - GitHub settings the owner applies by hand: branch protection on `main`, secret scanning, Dependabot alerts.
 
