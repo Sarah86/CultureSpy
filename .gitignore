@@ -29,3 +29,5 @@ dist-ssr
 # Agent team working files (requests, replies, handoffs); the contracts are shared
 .claude/team/*
 !.claude/team/contracts.md
+!.claude/team/agent-rules.md
+!.claude/team/po-playbook.md
