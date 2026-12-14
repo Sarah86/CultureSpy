@@ -32,7 +32,7 @@ CultureSpy reframes the visit as a covert operation. Each child becomes a secret
 - **Persistent state, minimal API usage** — agent profile, missions, and the last scan/search result list are all saved locally; reloading the app, revisiting a mission, or reopening the last search list costs zero extra API calls. Generated missions are cached per place + language, so picking the same target again never re-triggers the AI
 - **One title for everyone** — every child is a "Secret Agent", with no rank. Age is asked at onboarding and tunes the mission content; gender sets the wording of the mission and of some greetings in Italian, French and Portuguese
 - **Multilingual** — English, Italian, French, Portuguese
-- **Offline use is not available yet** — scans, searches and new missions need a connection; an installable, offline-capable version is planned (`spec/features/planned/F001-installable-pwa.md`)
+- **Installable, opens offline** — install it from the browser to the home screen; once visited, the app shell loads without a connection and saved missions stay readable. Scanning, searching and generating a new mission still need the network
 
 ---
 
@@ -78,7 +78,11 @@ CultureSpy/
 ├── data.ts               # Local cache / fallback data
 ├── storage.ts            # Typed localStorage layer (profile, missions, search results, mission cache)
 ├── types.ts              # TypeScript types
-└── index.tsx             # Entry point
+├── index.tsx             # Entry point (registers the service worker in production)
+└── public/               # Installable-app files, copied as-is to the site root
+    ├── manifest.webmanifest # App name, colours, icons
+    ├── sw.js             # Service worker: caches the app shell, never /api/
+    └── icons/            # App icons
 ```
 
 ---

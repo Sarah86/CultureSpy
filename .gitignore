@@ -26,5 +26,6 @@ dist-ssr
 .vercel
 /.limen/
 
-# Agent team working files (log holds requests and replies)
-.claude/team/
+# Agent team working files (requests, replies, handoffs); the contracts are shared
+.claude/team/*
+!.claude/team/contracts.md
