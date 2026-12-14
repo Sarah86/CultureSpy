@@ -8,7 +8,8 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## TRACK
 
-- <!-- Current stretch: intended outcome, why it matters, and material constraint. At most three bullets. -->
+- Public launch: share the app with families and schools, and open the repository. Blocked until the Gemini key has billing and a budget cap (Sarah, in Google AI Studio).
+- Launch needs F002 (abuse guard) and F004 (child privacy) first; F003, F005 and F006 before announcing.
 
 ## NOW
 
@@ -16,7 +17,12 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## NEXT
 
-- `F001-installable-pwa` (PLANNED): install and offline shell landed in PR #14; left: offline message in four languages, self-hosted font, real-phone checks.
+- `F002-api-abuse-guard` (PLANNED): first for launch; protects the paid Gemini quota once the link is public.
+- `F003-clear-error-messages` (PLANNED): offline, busy and location messages in four languages; takes over F001's offline message.
+- `F004-child-privacy-review` (PLANNED): must land before launch; children's location goes to Google.
+- `F005-search-and-sharing` (PLANNED): title, description and share image for parents and teachers.
+- `F006-public-repository` (PLANNED): history scan, licence and README before the repo goes public.
+- `F001-installable-pwa` (PLANNED): install and offline shell landed in PR #14; left: self-hosted font and real-phone checks.
 
 ## PROVEN
 

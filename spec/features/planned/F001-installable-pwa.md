@@ -40,5 +40,5 @@ A parent can add CultureSpy to a phone's home screen from the browser, and it op
   - Not met: offline scan, search and new mission show a raw English browser error ("RADAR_CRASHED · Failed to fetch"), in every language. `formatApiError` in `App.tsx` passes the raw message through, and there is no offline text in `TRANSLATIONS`.
   - Not done: JetBrains Mono still loads from Google Fonts.
   - Not testable in a cloud session: Android Chrome install, iOS Add to Home Screen, Lighthouse. Chromium's own installability check passes.
-- What is left for this ticket: the offline message in EN, IT, FR, PT; the self-hosted font; the three device checks on real phones.
+- What is left for this ticket: the self-hosted font and the three device checks on real phones. The offline message moved to F003 (2026-12-14).
 - `metadata.json` (Google AI Studio) asks for camera permission that the app never uses; it is not in the manifest.
