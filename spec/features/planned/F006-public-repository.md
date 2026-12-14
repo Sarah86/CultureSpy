@@ -11,11 +11,11 @@ Sarah86/CultureSpy can be made public without exposing anything private, and a v
 ## Scope
 
 - Secret check of the full history before the switch (keys, `.env` files, tokens, personal data).
-- A licence chosen by Sarah, in a `LICENSE` file, and named in the README.
-- README: how to run it locally without Sarah's prompts (the `AI_PROMPT_*` texts stay private in Vercel), and what a contributor needs.
-- Personal details in committed files: decide whether Sarah's first name stays in `.claude/agents/` and `docs/decisions/`.
+- A licence chosen by the owner, in a `LICENSE` file, and named in the README.
+- README: how to run it locally without the owner's prompts (the `AI_PROMPT_*` texts stay private in Vercel), and what a contributor needs.
+- Personal details in committed files: the owner's name was replaced by "the owner" in all tracked files on 2026-12-14; it stays only in old commit history and the `Sarah86` GitHub handle. Decide whether that is acceptable before the switch.
 - Leftover files from the Google AI Studio prototype (`aistudio.d.ts`, `metadata.json`, the empty `data.ts` and the `window.aistudio` code in `App.tsx`): remove what is unused.
-- GitHub settings Sarah applies by hand: branch protection on `main`, secret scanning, Dependabot alerts.
+- GitHub settings the owner applies by hand: branch protection on `main`, secret scanning, Dependabot alerts.
 
 ## Out of scope
 
@@ -28,9 +28,9 @@ Sarah86/CultureSpy can be made public without exposing anything private, and a v
 - `LICENSE` exists and the README names it.
 - A stranger can follow the README to run the UI locally, and the README says the AI features need their own Gemini key and prompts.
 - No unused AI Studio leftovers remain; type-check and build pass.
-- Sarah has confirmed the GitHub settings and made the switch herself.
+- The owner has confirmed the GitHub settings and made the switch themselves.
 
 ## Notes
 
 - 2026-12-14: a first scan of `git log --all -p` found no keys or secret files; only the ship gate's own detection patterns matched.
-- Making the repo public is Sarah's step in GitHub settings; the team prepares, she switches.
+- Making the repo public is the owner's step in GitHub settings; the team prepares, the owner switches.

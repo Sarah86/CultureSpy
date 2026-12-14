@@ -11,7 +11,7 @@ First read `.claude/team/agent-rules.md`, then `.claude/team/contracts.md`, then
 - Tone: the existing `TRANSLATIONS.EN` in `App.tsx`. A child is a spy agent; the copy is short, playful, never scary or shaming.
 - Readers are children aged about 6 to 12, many with ADHD: one idea per line, plain words, no long sentences.
 - Error and offline messages say what happened and what to do next ("No signal, agent. Your saved missions still work.").
-- Never invent facts, figures, prices, quotes, reviews or legal wording: mark them `[placeholder: ...]` for Sarah.
+- Never invent facts, figures, prices, quotes, reviews or legal wording: mark them `[placeholder: ...]` for the owner.
 - Note any string whose grammar depends on the agent's gender; `FEMININE_OVERRIDES` handles those in IT, FR and PT.
 
 ## Output
