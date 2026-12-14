@@ -8,7 +8,7 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## TRACK
 
-- Public launch: share the app with families and schools, and open the repository. Blocked until the Gemini key has billing and a budget cap (Sarah, in Google AI Studio).
+- Public launch: share the app with families and schools, and open the repository. Blocked until the Gemini key has billing on, lower per-minute and per-day request quotas, and a budget alert (Sarah, in Google AI Studio and Google Cloud).
 - Launch needs F002 (abuse guard) and F004 (child privacy) first; F003, F005 and F006 before announcing.
 
 ## NOW

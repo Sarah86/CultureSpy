@@ -33,4 +33,4 @@ Once CultureSpy is shared publicly, anyone can call `api/scan`, `api/search`, `a
 ## Notes
 
 - Decide in the ticket where the counter lives. Vercel functions keep no memory between calls, so a real limit needs a shared store (for example Vercel KV / Upstash Redis) or Vercel's WAF rate-limit rules. The second needs no code and no new dependency; check whether the current Vercel plan offers it.
-- Today's production logs show 429 "RESOURCE_EXHAUSTED" from Gemini on `api/scan` (2026-11-27 to 2026-12-14): the key is out of quota. Sarah fixes that in Google AI Studio (billing plus budget cap); this ticket protects the paid quota after that.
+- Today's production logs show 429 "RESOURCE_EXHAUSTED" from Gemini on `api/scan` (2026-11-27 to 2026-12-14): the key is out of quota. Sarah fixes that in Google AI Studio and Google Cloud (billing on, lower per-minute and per-day request quotas, and a budget alert); this ticket protects the paid quota after that.

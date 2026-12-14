@@ -11,7 +11,7 @@ When scan, search, a new mission or a translation fails, the child sees one shor
 ## Scope
 
 - What exists today (keep it working): `formatApiError` in `App.tsx` already turns a 429, `RESOURCE_EXHAUSTED` or quota error into the translated `apiError` message with the retry seconds, in all four languages. Its wording, "FREE_UPLINK_LIMIT", assumes the free tier and should be reworded once the key is paid.
-- What changes: any other error short enough is shown raw (`return errorMsg.length > 100 ? t.apiError : errorMsg`), and a long one falls back to the quota message even when it is not a quota problem. Add messages for offline (no network), location denied, and a generic failure, and map each case to its own key.
+- What changes: any other error of 100 characters or fewer is shown as raw text, and a longer one falls back to the quota message even when it is not a quota problem. Add messages for offline (no network), location denied, and a generic failure, and map each case to its own key.
 - F002's rate-limit 429 uses the same busy message.
 - All messages and their buttons in EN, IT, FR, PT, with feminine forms where needed, in `TRANSLATIONS` and `FEMININE_OVERRIDES`.
 - Offline: the message says saved missions still work and offers a way back to them.
