@@ -8,7 +8,7 @@
 The project already uses Limen for product intent (`spec/vision.md`), coding practice (`.agents/limen/styleguide.md`) and tickets (`spec/features/`). A Claude Code agent team was added so Sarah talks to one product owner.
 
 ## Decision
-The team reads Limen's files as its sources instead of copying them: tickets are the stories, the styleguide is the coding style, the vision gives the principles. The team's own working files live in `.claude/team/` (git-ignored). The agents ship (push, PR, merge, deploy), guarded by an ask rule and the checklist ship gate; no network sandbox.
+The team reads Limen's files as its sources instead of copying them: tickets are the stories, the styleguide is the coding style, the vision gives the principles. The team's own working files live in `.claude/team/` (git-ignored, except `contracts.md`, which is shared). This team replaces the 6-role team merged on 2026-12-12 (PR #14), where Sarah ran every ship step herself behind a network sandbox. The agents ship (push, PR, merge, deploy), guarded by an ask rule and the checklist ship gate; no network sandbox.
 
 ## Consequences
 Every push or PR needs a passing checklist and Sarah's yes. Limen tickets move to `done/` when a story closes.

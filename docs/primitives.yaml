@@ -46,6 +46,23 @@ surfaces:
     docs: .claude/agents/designer.md
     used_in: [all components]
 
+pwa:
+  - name: manifest
+    for: install metadata (name, colours, icons, standalone display)
+    code: public/manifest.webmanifest
+    docs: CHANGELOG.md (2026-12-12)
+    used_in: [index.html]
+  - name: service worker
+    for: caches the app shell for offline opening; never caches api/
+    code: public/sw.js
+    docs: docs/principles/data-stays-on-device.md
+    used_in: [index.tsx (registered in production builds only)]
+  - name: app icons
+    for: home-screen and install icons, including maskable and Apple touch icon
+    code: public/icons/
+    docs: public/manifest.webmanifest
+    used_in: [index.html, public/manifest.webmanifest]
+
 deployed:
   - name: api/scan
     for: nearby cultural places from GPS, via Gemini + Google Maps grounding
@@ -96,3 +113,5 @@ invariants:
     checked_by: translator
   - rule: the mission screen shows one task at a time
     checked_by: reviewer
+  - rule: the service worker never caches api/ responses
+    checked_by: privacy-reviewer, reviewer
