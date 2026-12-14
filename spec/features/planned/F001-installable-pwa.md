@@ -35,6 +35,10 @@ A parent can add CultureSpy to a phone's home screen from the browser, and it op
 
 ## Notes
 
-- The README already claims "Fully offline-capable after first load", but the app has no manifest and no service worker today. This ticket makes the claim true; until it lands, the README line should be corrected.
-- Decide in the ticket: `vite-plugin-pwa` (one dependency, generates the precache list) versus a hand-written service worker. The styleguide prefers no new dependency for small jobs; a correct precache list with hashed file names is not a small job, so the plugin is the likely choice.
-- `metadata.json` (Google AI Studio) asks for camera permission that the app never uses; leave it out of the manifest.
+- Status 2026-12-14: PR #14 (merged 2026-12-12) delivered the manifest, icons and a hand-written service worker (`public/sw.js`). A tester check on the production build in Chromium found:
+  - Met: offline open after one visit shows the dashboard and a saved mission whose tasks can be checked; a new deploy is picked up after one reload (simulated); the service worker stores no `api/` response.
+  - Not met: offline scan, search and new mission show a raw English browser error ("RADAR_CRASHED · Failed to fetch"), in every language. `formatApiError` in `App.tsx` passes the raw message through, and there is no offline text in `TRANSLATIONS`.
+  - Not done: JetBrains Mono still loads from Google Fonts.
+  - Not testable in a cloud session: Android Chrome install, iOS Add to Home Screen, Lighthouse. Chromium's own installability check passes.
+- What is left for this ticket: the offline message in EN, IT, FR, PT; the self-hosted font; the three device checks on real phones.
+- `metadata.json` (Google AI Studio) asks for camera permission that the app never uses; it is not in the manifest.

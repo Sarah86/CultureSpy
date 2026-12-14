@@ -16,7 +16,7 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## NEXT
 
-- `F001-installable-pwa` (PLANNED): CultureSpy installs on a phone and opens offline; first story for the new agent team.
+- `F001-installable-pwa` (PLANNED): install and offline shell landed in PR #14; left: offline message in four languages, self-hosted font, real-phone checks.
 
 ## PROVEN
 
