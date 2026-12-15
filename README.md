@@ -67,7 +67,8 @@ CultureSpy/
 ├── api/                  # Vercel Serverless Functions (AI Logic)
 │   ├── mission.ts        # AI mission generation
 │   ├── scan.ts           # Location scanning with Google Maps tool
-│   └── search.ts         # Manual search with Google Maps tool
+│   ├── search.ts         # Manual search with Google Maps tool
+│   └── translate.ts      # Translates a saved mission into another language
 ├── App.tsx               # Main app UI and state management
 ├── components/           # UI Components
 │   ├── MissionCard.tsx   # Mission list card
@@ -75,7 +76,6 @@ CultureSpy/
 │   ├── TaskItem.tsx      # Individual sensory task (focus-mode card)
 │   ├── TerminalText.tsx  # Typewriter text effect
 │   └── LocationScanner.tsx # Scanning overlay UI
-├── data.ts               # Local cache / fallback data
 ├── storage.ts            # Typed localStorage layer (profile, missions, search results, mission cache)
 ├── types.ts              # TypeScript types
 ├── index.tsx             # Entry point (registers the service worker in production)
@@ -100,21 +100,47 @@ CultureSpy/
 
 ## Running Locally
 
-**Prerequisites:** Node.js 18+, Vercel CLI (`npm i -g vercel`)
+**Prerequisites:** Node.js 18+.
 
-1.  **Install dependencies**:
-    ```bash
-    npm install
-    ```
-2.  **Set up Environment**:
-    Create a `.env` file in the root and add your `GEMINI_API_KEY`. The prompt templates are pre-configured in the repository's logic but can also be overridden via `.env`.
-3.  **Start Development Server**:
-    ```bash
-    vercel dev
-    ```
-    This runs both the Vite frontend and the Vercel serverless functions locally.
+### Just the interface
 
-Get a free Gemini API key at [aistudio.google.com](https://aistudio.google.com).
+```bash
+npm install
+npm run dev
+```
+
+This opens the app at the address Vite prints (usually `http://localhost:5173`). You can go through onboarding, open settings and change language. Scanning, searching and generating missions call the `api/` functions, which `npm run dev` does not run, so those show an error.
+
+### With the AI features
+
+The AI features need two things that are **not in this repository**:
+
+- **Your own Gemini API key** — get one at [aistudio.google.com](https://aistudio.google.com). The key stays on the server and never reaches the browser.
+- **Your own prompts** — the prompt texts that the live app uses are kept private in the deployment settings. You write your own and set them as environment variables (see the placeholders each one supports in [`.env.example`](./.env.example)).
+
+Then:
+
+1. Copy `.env.example` to `.env` and fill in the values. `.env` is ignored by git; never commit it.
+2. Install the Vercel CLI (`npm i -g vercel`) and run:
+   ```bash
+   vercel dev
+   ```
+   This runs the Vite frontend and the serverless functions in `api/` together.
+
+| Variable | Used by | What it is |
+|---|---|---|
+| `GEMINI_API_KEY` | all `api/` functions | Your Gemini API key |
+| `AI_PROMPT_SCAN` | `api/scan.ts` | Prompt to find cultural places near a GPS point |
+| `AI_PROMPT_SEARCH` | `api/search.ts` | Prompt to find places matching a typed search |
+| `AI_PROMPT_MISSION` | `api/mission.ts` | Prompt to write a 10-task sensory mission for one place |
+
+### Before a change
+
+```bash
+npx tsc --noEmit && npm run build
+```
+
+Both must pass. Outside contributions are not open yet.
 
 ---
 
@@ -142,3 +168,9 @@ The initial prototype was built in Google AI Studio for rapid iteration. The app
 Live at [culture-spy.vercel.app](https://culture-spy.vercel.app).
 
 See [CHANGELOG.md](./CHANGELOG.md) for a dated history of what's changed.
+
+---
+
+## Licence
+
+All rights reserved. The code is public so people can read it, but it is not licensed for reuse; see [LICENSE](./LICENSE). The AI prompts used by the live app are not part of this repository.

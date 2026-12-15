@@ -1,8 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { Terminal, ShieldAlert, Cpu, User, ChevronLeft, Globe, LocateFixed, Radar, ExternalLink, Crosshair, Target, ChevronRight, Fingerprint, Activity, Zap, Key, Star, Trophy, Rocket, Ghost, Sparkles, Flame, UserCircle, Settings, ShieldCheck, ShieldX, CheckCircle2, RefreshCw, Languages, Search, Send, Shield, Eye, Info, MapPin, Navigation, Tag, Trash2 } from 'lucide-react';
-import { getLocalizedMockMissions } from './data';
+import { Terminal, ShieldAlert, Cpu, User, ChevronLeft, LocateFixed, Radar, ExternalLink, Crosshair, Target, ChevronRight, Fingerprint, Activity, Zap, Star, Trophy, Rocket, Ghost, Sparkles, Flame, UserCircle, Settings, RefreshCw, Languages, Search, Send, Shield, Eye, Info, MapPin, Navigation, Tag, Trash2 } from 'lucide-react';
 import { Mission, Task, TaskType, SensoryType, Language, Translations, NearbyTarget, AgentGender } from './types';
 import { storage } from './storage';
 import MissionCard from './components/MissionCard';
@@ -63,9 +62,6 @@ const TRANSLATIONS: Record<Language, Translations> = {
     intelCaptured: 'Intel Captured',
     secured: 'SECURED',
     settingsTitle: 'Settings',
-    satelliteLink: 'Satellite Link',
-    satelliteDesc: 'Verify your connection to the CultureSpy satellite network.',
-    updateKey: 'Update Key Selection',
     terminateIdentity: 'Terminate_Identity',
     cipherSelect: 'COMM_CIPHER',
     proceed: 'PROCEED',
@@ -127,9 +123,6 @@ const TRANSLATIONS: Record<Language, Translations> = {
     intelCaptured: 'Dati Acquisiti',
     secured: 'MESSO AL SICURO',
     settingsTitle: 'Impostazioni',
-    satelliteLink: 'Collegamento Satellitare',
-    satelliteDesc: 'Verifica la tua connessione alla rete CultureSpy.',
-    updateKey: 'Aggiorna Chiave Segreta',
     terminateIdentity: 'Termina_Identità',
     cipherSelect: 'CIFRARIO_COMM',
     proceed: 'PROCEDI',
@@ -191,9 +184,6 @@ const TRANSLATIONS: Record<Language, Translations> = {
     intelCaptured: 'Infos Capturées',
     secured: 'SÉCURISÉ',
     settingsTitle: 'Paramètres',
-    satelliteLink: 'Liaison Satellite',
-    satelliteDesc: 'Vérifiez votre connexion au réseau CultureSpy.',
-    updateKey: 'Mettre à Jour la Clé',
     terminateIdentity: 'Terminer_Identité',
     cipherSelect: 'CHIFFREMENT_COMM',
     proceed: 'CONTINUER',
@@ -255,9 +245,6 @@ const TRANSLATIONS: Record<Language, Translations> = {
     intelCaptured: 'Dados Capturados',
     secured: 'EM SEGURANÇA',
     settingsTitle: 'Configurações',
-    satelliteLink: 'Link de Satélite',
-    satelliteDesc: 'Verifique sua conexão com a rede CultureSpy.',
-    updateKey: 'Atualizar Chave Secreta',
     terminateIdentity: 'Apagar_Identidade',
     cipherSelect: 'CÓDIGO_COMM',
     proceed: 'PROSSEGUIR',
@@ -308,7 +295,7 @@ const App: React.FC = () => {
   const [lang, setLang] = useState<Language>(() => storage.getProfile()?.lang ?? 'EN');
   const [missions, setMissions] = useState<Mission[]>(() => {
     const saved = storage.getMissions();
-    return saved && saved.length > 0 ? saved : getLocalizedMockMissions(storage.getProfile()?.lang ?? 'EN');
+    return saved && saved.length > 0 ? saved : [];
   });
   const [activeMissionId, setActiveMissionId] = useState<string | null>(null);
   const [view, setView] = useState<'ONBOARDING' | 'HOME' | 'SELECT_LOCATION' | 'MISSION_DETAIL' | 'SETTINGS'>(() => {
@@ -330,17 +317,11 @@ const App: React.FC = () => {
   const [detectedTargets, setDetectedTargets] = useState<NearbyTarget[]>(() => storage.getSearchResults()?.targets ?? []);
   const [userCoords, setUserCoords] = useState<{lat: number, lng: number} | null>(null);
   const [searchOrigin, setSearchOrigin] = useState<{lat: number, lng: number} | null>(() => storage.getSearchResults()?.origin ?? null);
-  const [showKeySelection, setShowKeySelection] = useState(false);
-  const [hasValidKey, setHasValidKey] = useState(false);
   const [completedMission, setCompletedMission] = useState<Mission | null>(null);
   const [missionToDelete, setMissionToDelete] = useState<Mission | null>(null);
   const [focusedTaskIndex, setFocusedTaskIndex] = useState<number | null>(null);
 
   const t = agentGender === 'GIRL' ? { ...TRANSLATIONS[lang], ...FEMININE_OVERRIDES[lang] } : TRANSLATIONS[lang];
-
-  useEffect(() => {
-    checkKeyStatus();
-  }, []);
 
   // Persist missions (progress, evidence, completion) so a reload doesn't lose them.
   useEffect(() => {
@@ -364,35 +345,6 @@ const App: React.FC = () => {
       storage.saveProfile({ name: agentName, age: agentAge, lang, gender: agentGender });
     }
   }, [agentName, agentAge, agentGender, lang]);
-
-  const checkKeyStatus = async () => {
-    if (window.aistudio) {
-      try {
-        const hasKey = await window.aistudio.hasSelectedApiKey();
-        setHasValidKey(hasKey);
-        if (hasKey) setShowKeySelection(false);
-        return hasKey;
-      } catch (e) {
-        return false;
-      }
-    }
-    return false;
-  };
-
-  const handleOpenKeySelector = async () => {
-    if (window.aistudio) {
-      try {
-        await window.aistudio.openSelectKey();
-        setShowKeySelection(false);
-        setHasValidKey(true); 
-      } catch (e) {}
-    }
-  };
-
-  const handleManualBypass = () => {
-    setShowKeySelection(false);
-    setHasValidKey(true);
-  };
 
   const handleTerminateIdentity = () => {
     storage.clearAll();
@@ -566,8 +518,6 @@ const App: React.FC = () => {
       if (!res.ok) {
         const err = await res.json();
         if (res.status === 404) {
-          setShowKeySelection(true);
-          setHasValidKey(false);
           throw new Error(t.uplinkRequired);
         }
         throw new Error(err.error || t.error_radar);
@@ -614,8 +564,6 @@ const App: React.FC = () => {
       if (!res.ok) {
         const err = await res.json();
         if (res.status === 404) {
-          setShowKeySelection(true);
-          setHasValidKey(false);
           throw new Error(t.uplinkRequired);
         }
         throw new Error(err.error || t.error_radar);
@@ -689,10 +637,6 @@ const App: React.FC = () => {
 
       if (!apiRes.ok) {
         const err = await apiRes.json();
-        if (apiRes.status === 404) {
-          setShowKeySelection(true);
-          setHasValidKey(false);
-        }
         throw new Error(err.error || t.apiError);
       }
 
@@ -720,10 +664,6 @@ const App: React.FC = () => {
       setView('MISSION_DETAIL');
       setIsScanning(false);
     } catch (err: any) {
-      if (err.message?.includes("Requested entity was not found.")) {
-        setShowKeySelection(true);
-        setHasValidKey(false);
-      }
       setScanError(formatApiError(err, t));
     }
   };
@@ -777,22 +717,6 @@ const App: React.FC = () => {
             </button>
             <button onClick={() => setMissionToDelete(null)} className="w-full bg-white/10 text-white/70 font-black py-4 rounded-3xl hover:bg-white/20 transition-all text-base uppercase tracking-widest">
               {t.cancel}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {showKeySelection && (
-        <div className="fixed inset-0 z-[200] bg-spyDark/95 backdrop-blur-md flex flex-col items-center justify-center p-10 text-center m-4 rounded-[40px] border-4 border-spyCyan glow-border animate-in zoom-in duration-300">
-          <Key size={60} className="text-spyCyan mb-6 animate-bounce" />
-          <h2 className="text-3xl font-black text-white uppercase mb-4 tracking-tighter leading-none">{t.uplinkRequired}</h2>
-          <p className="text-sm text-white/60 mb-8 font-mono leading-relaxed px-4 italic">{t.satelliteDesc}</p>
-          <div className="flex flex-col gap-4 w-full self-stretch">
-            <button onClick={handleOpenKeySelector} className="w-full bg-spyCyan text-black font-black py-5 rounded-3xl shadow-[0_8px_0_#00a6af] active:translate-y-2 active:shadow-none transition-all text-xl uppercase tracking-widest flex items-center justify-center gap-3">
-              <Key size={24} /> SELECT_KEY
-            </button>
-            <button onClick={handleManualBypass} className="w-full bg-spyGreen text-black font-black py-5 rounded-3xl shadow-[0_8px_0_#008f24] active:translate-y-2 active:shadow-none transition-all text-sm uppercase tracking-widest flex items-center justify-center gap-3">
-              <CheckCircle2 size={20} /> {t.proceed}
             </button>
           </div>
         </div>
@@ -1097,18 +1021,6 @@ const App: React.FC = () => {
                         <button key={l} onClick={() => handleChangeLanguage(l)} disabled={isScanning} className={`py-3 rounded-2xl font-black text-xs transition-all border-2 disabled:opacity-40 ${lang === l ? 'bg-spyPink border-spyPink text-black' : 'border-white/10 text-white/40 hover:border-spyPink/50'}`}>{l}</button>
                       ))}
                    </div>
-                </div>
-                <div className="p-8 rounded-[40px] bg-spySlate border-4 border-white/5 space-y-6">
-                   <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-3">
-                         <Globe size={24} className="text-spyCyan" />
-                         <span className="text-sm font-black text-white uppercase tracking-widest">{t.satelliteLink}</span>
-                      </div>
-                      <div className={`flex items-center gap-2 ${hasValidKey ? 'text-spyGreen' : 'text-spyRed'} animate-pulse`}>
-                         {hasValidKey ? <ShieldCheck size={16} /> : <ShieldX size={16} />}
-                      </div>
-                   </div>
-                   <button onClick={handleOpenKeySelector} className="w-full bg-spyCyan text-black font-black py-4 rounded-3xl shadow-[0_6px_0_#00a6af] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-3 uppercase text-[10px]"><RefreshCw size={18} /> {t.updateKey}</button>
                 </div>
                 <button onClick={handleTerminateIdentity} className="w-full py-4 border-2 border-spyRed/30 text-spyRed font-black uppercase text-[10px] tracking-[0.4em] rounded-3xl hover:bg-spyRed/10 transition-all mt-10">{t.terminateIdentity}</button>
              </div>
