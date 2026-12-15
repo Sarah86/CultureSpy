@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type } from '@google/genai';
+import { guard, badRequest, isText, isLang } from './_lib/guard.js';
 
 interface TranslatableTask {
   prompt: string;
@@ -12,12 +13,30 @@ interface TranslatableMission {
   tasks: TranslatableTask[];
 }
 
+// Keeps only the fields that are translated, within sensible sizes.
+const readMission = (value: unknown): TranslatableMission | null => {
+  const m = value as Partial<Record<keyof TranslatableMission, unknown>> | null;
+  if (!m || typeof m !== 'object') return null;
+  if (!isText(m.title, 200) || !isText(m.description, 1000)) return null;
+  if (!Array.isArray(m.tasks) || m.tasks.length === 0 || m.tasks.length > 20) return null;
+  const tasks: TranslatableTask[] = [];
+  for (const task of m.tasks as Array<Record<string, unknown> | null>) {
+    if (!task || !isText(task.prompt, 600)) return null;
+    const curiosity = task.curiosity;
+    if (curiosity != null && (typeof curiosity !== 'string' || curiosity.length > 600)) return null;
+    tasks.push({ prompt: task.prompt, ...(typeof curiosity === 'string' && { curiosity }) });
+  }
+  return { title: m.title, description: m.description, tasks };
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!guard(req, res, 'translate')) return;
 
-  const { mission, targetLang } = req.body as { mission: TranslatableMission; targetLang: string };
+  const { mission: rawMission, targetLang } = req.body as { mission: unknown; targetLang: unknown };
 
-  if (!mission || !targetLang) return res.status(400).json({ error: 'Missing mission or targetLang' });
+  if (!isLang(targetLang)) return badRequest(res, 'targetLang');
+  const mission = readMission(rawMission);
+  if (!mission) return badRequest(res, 'mission');
 
   const langLabel = targetLang === 'PT' ? 'Português do Brasil' : targetLang;
   const prompt = `Translate the text values in this JSON into ${langLabel}. This is content for a kids' spy-themed scavenger hunt game — keep the playful tone and meaning, just translate it. Keep the exact same JSON structure and number of tasks, only translate the string values.\n\n${JSON.stringify(mission)}`;

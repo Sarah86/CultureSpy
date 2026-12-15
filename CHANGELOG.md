@@ -7,6 +7,10 @@ grouped by date instead of version number.
 ## 2026-12-15
 
 ### Added
+- **Limits on the AI calls** — the server now refuses malformed requests,
+  requests from other websites, and a client that calls too often, before
+  any of them reaches Gemini. A child using the app normally never meets a
+  limit; if one is hit, the app shows its usual "retry in N seconds" message.
 - **Licence** — all rights reserved: the code can be read but not reused
   (`LICENSE`).
 - **Run it yourself** — the README explains how to run the interface locally,

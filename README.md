@@ -134,6 +134,20 @@ Then:
 | `AI_PROMPT_SEARCH` | `api/search.ts` | Prompt to find places matching a typed search |
 | `AI_PROMPT_MISSION` | `api/mission.ts` | Prompt to write a 10-task sensory mission for one place |
 
+### Limits on the AI calls
+
+Each call to `api/` spends Gemini quota on the owner's key, so every handler checks the request before it calls Gemini:
+
+- **Input checks.** Wrong or missing fields, coordinates outside -90..90 / -180..180, unknown languages, over-long text or an oversized mission get a `400`.
+- **Same site only.** A request whose `Origin` (or `Referer`) is not this site gets a `403`, so other sites cannot use the endpoints.
+- **Per-client rate limit.** One client (IP address) may call `scan` and `search` 6 times a minute, `mission` 10 times and `translate` 30 times (a language switch translates every saved mission at once). Over that, the handler answers `429` with a `Retry-After` header. Change the numbers in `RATE_LIMITS` in [`api/_lib/guard.ts`](./api/_lib/guard.ts).
+
+The counter in `guard.ts` lives in each running function instance, so it is a first line only. The real limits are set outside the code by the owner:
+
+1. **Vercel WAF rate limit** (shared by all instances, no code): Vercel dashboard → the project → Firewall → Configure → New rule. If *Request Path* starts with `/api/`, then *Rate Limit*, fixed window, 60 seconds, 40 requests, key *IP*, action *Too Many Requests (429)*. Publish.
+2. **Gemini request quotas** (the hard stop on spending): Google Cloud console → IAM & Admin → Quotas, filter on the Generative Language API, and lower *requests per minute* and *requests per day* for `gemini-2.5-flash`.
+3. **Budget alert** (a warning only, it does not stop spending): Google Cloud console → Billing → Budgets & alerts, with alerts at 50%, 90% and 100%.
+
 ### Before a change
 
 ```bash

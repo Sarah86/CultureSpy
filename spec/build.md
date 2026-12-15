@@ -17,7 +17,7 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 
 ## NEXT
 
-- #18 F002 abuse guard (PLANNED): first for launch; protects the paid Gemini quota once the link is public.
+- #18 F002 abuse guard (ACTIVE): input checks, same-site check and per-client limit in review; left: the owner's WAF rule and Gemini quotas (README steps).
 - #19 F003 clear error messages (PLANNED): offline, busy and location messages in four languages; takes over #17's offline message.
 - #20 F004 child privacy review (PLANNED): must land before launch; children's location goes to Google.
 - #21 F005 search and sharing (PLANNED): title, description and share image for parents and teachers.
