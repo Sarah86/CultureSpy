@@ -63,6 +63,28 @@ pwa:
     docs: public/manifest.webmanifest
     used_in: [index.html, public/manifest.webmanifest]
 
+sharing:
+  - name: head metadata
+    for: title, description, canonical, Open Graph, Twitter card and JSON-LD WebApplication (description in EN, IT, FR, PT); one URL, no hreflang
+    code: index.html (head)
+    docs: docs/decisions/0005-one-url-for-search.md
+    used_in: [search engines, chat and social link previews]
+  - name: share image
+    for: 1200x630 link-preview image (og:image, twitter:image); edit the SVG, then run the script
+    code: scripts/share-image/share-image.svg, scripts/share-image/render.sh, public/share-image.png
+    docs: CHANGELOG.md (2026-12-15)
+    used_in: [index.html]
+  - name: robots.txt
+    for: allows all crawlers, keeps them out of /api/, points to the sitemap
+    code: public/robots.txt
+    docs: CHANGELOG.md (2026-12-15)
+    used_in: [search engines]
+  - name: sitemap
+    for: lists the one public URL, https://culture-spy.vercel.app/
+    code: public/sitemap.xml
+    docs: CHANGELOG.md (2026-12-15)
+    used_in: [public/robots.txt]
+
 deployed:
   - name: api/scan
     for: nearby cultural places from GPS, via Gemini + Google Maps grounding

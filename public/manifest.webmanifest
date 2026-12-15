@@ -2,7 +2,7 @@
   "id": "/",
   "name": "CultureSpy",
   "short_name": "CultureSpy",
-  "description": "Turn a museum or city visit into a spy mission for kids.",
+  "description": "Turn a museum or city visit into a spy mission of short sensory tasks for kids.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
