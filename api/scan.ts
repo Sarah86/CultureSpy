@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI } from '@google/genai';
+import { guard, badRequest, isLang, isLatitude, isLongitude } from './_lib/guard.js';
 
 // Google Maps grounding sometimes leaves inline citation markers like "[1]"
 // or "[2, 3]" in the generated text — strip them before they reach the UI.
@@ -13,11 +14,12 @@ const sanitizeTarget = (target: any) => ({
 });
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!guard(req, res, 'scan')) return;
 
-  const { lat, lng, lang } = req.body as { lat: number; lng: number; lang: string };
+  const { lat, lng, lang } = req.body as { lat: unknown; lng: unknown; lang: unknown };
 
-  if (!lat || !lng) return res.status(400).json({ error: 'Missing coordinates' });
+  if (!isLatitude(lat) || !isLongitude(lng)) return badRequest(res, 'coordinates');
+  if (!isLang(lang)) return badRequest(res, 'lang');
 
   const langLabel = lang === 'PT' ? 'Português do Brasil' : lang;
   const rawPrompt = process.env.AI_PROMPT_SCAN || '';

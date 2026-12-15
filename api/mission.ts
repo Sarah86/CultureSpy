@@ -1,18 +1,23 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type } from '@google/genai';
+import { guard, badRequest, isText, isLang, isAge } from './_lib/guard.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!guard(req, res, 'mission')) return;
 
   const { targetName, agentName, agentAge, agentGender, lang } = req.body as {
-    targetName: string;
-    agentName: string;
-    agentAge: number;
-    agentGender?: 'BOY' | 'GIRL';
-    lang: string;
+    targetName: unknown;
+    agentName: unknown;
+    agentAge: unknown;
+    agentGender?: unknown;
+    lang: unknown;
   };
 
-  if (!targetName) return res.status(400).json({ error: 'Missing targetName' });
+  if (!isText(targetName, 200)) return badRequest(res, 'targetName');
+  if (!isText(agentName, 24)) return badRequest(res, 'agentName');
+  if (!isAge(agentAge)) return badRequest(res, 'agentAge');
+  if (agentGender != null && agentGender !== 'BOY' && agentGender !== 'GIRL') return badRequest(res, 'agentGender');
+  if (!isLang(lang)) return badRequest(res, 'lang');
 
   const langLabel = lang === 'PT' ? 'Português do Brasil' : lang;
   const genderHint = agentGender
