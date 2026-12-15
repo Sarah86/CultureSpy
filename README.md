@@ -173,4 +173,4 @@ See [CHANGELOG.md](./CHANGELOG.md) for a dated history of what's changed.
 
 ## Licence
 
-CultureSpy is released under the [MIT Licence](./LICENSE). The AI prompts used by the live app are not part of this repository and are not covered by it.
+All rights reserved. The code is public so people can read it, but it is not licensed for reuse; see [LICENSE](./LICENSE). The AI prompts used by the live app are not part of this repository.

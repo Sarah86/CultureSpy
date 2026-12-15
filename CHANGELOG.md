@@ -7,7 +7,8 @@ grouped by date instead of version number.
 ## 2026-12-15
 
 ### Added
-- **Licence** — the code is released under the MIT Licence (`LICENSE`).
+- **Licence** — all rights reserved: the code can be read but not reused
+  (`LICENSE`).
 - **Run it yourself** — the README explains how to run the interface locally,
   and that the AI features need your own Gemini key and prompts
   (`.env.example` lists the variables).
