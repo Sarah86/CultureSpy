@@ -4,6 +4,20 @@ All notable changes to CultureSpy are documented here. This project doesn't
 follow strict semantic versioning yet (see `package.json`), so entries are
 grouped by date instead of version number.
 
+## 2026-12-15
+
+### Added
+- **Licence** — the code is released under the MIT Licence (`LICENSE`).
+- **Run it yourself** — the README explains how to run the interface locally,
+  and that the AI features need your own Gemini key and prompts
+  (`.env.example` lists the variables).
+
+### Removed
+- **Leftovers from the AI Studio prototype** — the "select key" screen and the
+  "Satellite Link" card in settings, which only worked inside AI Studio and
+  always showed a red mark on the live site, plus their unused files
+  (`aistudio.d.ts`, `metadata.json`, `data.ts`).
+
 ## 2026-12-12
 
 ### Added

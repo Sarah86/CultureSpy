@@ -26,9 +26,6 @@ export interface Translations {
   intelCaptured: string;
   secured: string;
   settingsTitle: string;
-  satelliteLink: string;
-  satelliteDesc: string;
-  updateKey: string;
   terminateIdentity: string;
   cipherSelect: string;
   proceed: string;
