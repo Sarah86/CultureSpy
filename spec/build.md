@@ -20,7 +20,7 @@ Status marks are prose only: 🟠 ACTIVE · 🔴 PLANNED · 🟢 PROVEN · ⚪ D
 - #18 F002 abuse guard (ACTIVE): input checks, same-site check and per-client limit in review; left: the owner's WAF rule and Gemini quotas (README steps).
 - #19 F003 clear error messages (PLANNED): offline, busy and location messages in four languages; takes over #17's offline message.
 - #20 F004 child privacy review (PLANNED): must land before launch; children's location goes to Google.
-- #21 F005 search and sharing (PLANNED): title, description and share image for parents and teachers.
+- #21 F005 search and sharing (ACTIVE): title, description and share image for parents and teachers; one URL with a description per language in structured data, no hreflang.
 - #22 F006 public repository (ACTIVE): scan, all-rights-reserved licence, README and AI Studio cleanup in review; left: the owner's history decision, GitHub settings and the switch.
 - #17 F001 installable PWA (PLANNED): install and offline shell landed in PR #14; left: self-hosted font and real-phone checks.
 

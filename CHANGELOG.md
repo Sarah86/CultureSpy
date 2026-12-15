@@ -7,6 +7,10 @@ grouped by date instead of version number.
 ## 2026-12-15
 
 ### Added
+- **Link previews and search** — sharing a link to CultureSpy in a chat or on
+  social media now shows a clear title, a one-line description and a picture
+  of the app. Search engines see what CultureSpy is, with a description in
+  English, Italian, French and Portuguese, instead of the old internal name.
 - **Limits on the AI calls** — the server now refuses malformed requests,
   requests from other websites, and a client that calls too often, before
   any of them reaches Gemini. A child using the app normally never meets a
